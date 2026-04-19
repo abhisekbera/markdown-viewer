@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Markdown Live Preview</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .editor-container {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      overflow: hidden; /* Prevents the main body from scrolling */
+    }
+
+    textarea, #preview {
+      flex: 1;
+      height: 100%;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      font-family: monospace;
+      resize: none;
+      outline: none;
+    }
+
+    #preview {
+      background: #f9f9f9;
+      overflow-y: auto; /* Enables scrolling for the container */
+      word-wrap: break-word;
+    }
+
+    /* Optional: Basic styling for the rendered markdown */
+    #preview img { max-width: 100%; }
+    #preview pre { background: #eee; padding: 10px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <h2>Markdown Editor</h2>
+
+  <div class="editor-container">
+    <textarea id="editor" placeholder="Paste or type markdown here..."></textarea>
+    <div id="preview"></div>
+  </div>
+
+  <script src="marked.umd.js"></script>
+  <script>
+	  marked.use({
+	  extensions: [{
+		name: 'citation',
+		level: 'inline',
+		start(src) { return src.indexOf('['); }, // Look for citation start
+		tokenizer(src) {
+		  const rule = /^\[cite_start\](.*?)/; // Adjust regex to match your specific tag
+		  const match = rule.exec(src);
+		  if (match) {
+			return {
+			  type: 'citation',
+			  raw: match[0],
+			  text: match[1].trim()
+			};
+		  }
+		},
+		renderer(token) {
+		  return `<sup>[${token.text}]</sup>`; // How it should look in HTML
+		}
+	  }]
+	});
+
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+
+    // Function to update the preview
+    const updatePreview = () => {
+      const rawValue = editor.value;
+      preview.innerHTML = marked.parse(rawValue);
+    };
+
+    // Listen for input (covers typing, pasting, and deleting)
+    editor.addEventListener('input', updatePreview);
+
+    // Initial render in case there's default text
+    updatePreview();
+  </script>
+</body>
+</html>
